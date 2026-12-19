@@ -459,11 +459,14 @@ def run():
     except Exception as e:
         state["erreurs"]["Mail"] = f"{t.isoformat()} {e}"
     seen = set(state.get("mails_vus", []))
+    mail_baseline = not state.get("mails_initialises")   # 1re lecture d'un compte : pas d'alerte pour l'existant
+    if mails:
+        state["mails_initialises"] = True
     for m in mails:
         if m["id"] in seen:
             continue
         seen.add(m["id"])
-        if first_run or m["lu"]:
+        if first_run or mail_baseline or m["lu"]:
             continue
         src, text, _ = classify_mail(m)
         notify(cfg, f"Alfred · {src}", text, f"mail:{m['id']}", state, alerts)
