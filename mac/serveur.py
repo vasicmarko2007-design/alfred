@@ -95,6 +95,9 @@ def cle_iphone():
 
 
 def adresse_tunnel():
+    fixe = DOSSIER / "adresse-fixe"  # Tailscale Funnel : ne change pas au redémarrage
+    if fixe.exists() and fixe.read_text().strip():
+        return fixe.read_text().strip()
     try:
         urls = re.findall(r"https://[a-z0-9-]+\.trycloudflare\.com", TUNNEL_LOG.read_text()[-200_000:])
         return urls[-1] if urls else None
@@ -159,7 +162,7 @@ class H(SimpleHTTPRequestHandler):
         self.end_headers()
 
     def _chez_nous(self):
-        if any(self.headers.get(h) for h in ("Cf-Ray", "Cf-Connecting-Ip", "X-Forwarded-For")):
+        if any(self.headers.get(h) for h in ("Cf-Ray", "Cf-Connecting-Ip", "X-Forwarded-For", "Tailscale-Funnel-Request", "Tailscale-User-Login")):
             return False  # arrivé par le tunnel : jamais traité comme le Mac lui-même
         hotes = {"localhost:%d" % PORT, "127.0.0.1:%d" % PORT}
         origine = self.headers.get("Origin")

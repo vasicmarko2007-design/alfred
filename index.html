@@ -656,7 +656,7 @@ function start(){
   return connecting = (async () => {
     try {
       const EL = await loadSDK(); await ready;
-      conv = await EL.Conversation.startSession({signedUrl: await passe(), connectionType:"websocket", clientTools,
+      conv = await EL.Conversation.startSession({signedUrl: await passe(), connectionType:"websocket", dynamicVariables:{canal:"app_signee"}, clientTools,
         onDisconnect: () => { conv = null; setStatus("disconnected"); }, onStatusChange: ({status}) => setStatus(status), onModeChange: ({mode:m}) => setTalk(m),
         onMessage: m => { if (!m.message) return; if ((m.role||m.source) !== "user") say("ai", m.message); else if (!echo(m.message)) say("user", m.message); },
         onError: e => { $("note").textContent = explain(String(e)); }});
