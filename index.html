@@ -221,7 +221,21 @@ pre .k{color:#ff6fb0}pre .n{color:#ffd15c}pre .s{color:#7ce38b}
 <script>
 {
 "use strict";
-const AGENT_ID = "agent_1901ma63429wf8v98d8efv81hnqb";
+/* Connexion signée : la page ne contient pas l'identifiant de l'agent. Sur le Mac,
+   le serveur local demande un laissez-passer ; sur l'iPhone appairé, la page le
+   demande au Mac par le tunnel, avec la clé d'appareil reçue à l'appairage. */
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+(function appairer(){ const m = location.hash.match(/^#appairer=([^|]+)\|(.+)$/); if (!m) return;
+  localStorage.setItem("alfred-mac", decodeURIComponent(m[1])); localStorage.setItem("alfred-cle", decodeURIComponent(m[2]));
+  /* l'adresse garde la clé : « Sur l'écran d'accueil » la recopie dans l'app iPhone */ })();
+async function passe(){
+  const base = LOCAL ? "" : localStorage.getItem("alfred-mac");
+  if (base === null) throw new Error("not paired: open Pair iPhone on the Mac and scan the code");
+  const r = await fetch(base + "/api/session", {headers: LOCAL ? {} : {"X-Alfred-Cle": localStorage.getItem("alfred-cle") || ""}});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.signedUrl) throw new Error(r.status === 403 ? "this device is not paired any more: pair it again from the Mac" : (j.text || "the Mac did not answer"));
+  return j.signedUrl;
+}
 const SDK = "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.39.0/dist/lib.iife.js";
 const TZ = "Europe/Paris", BORN = Date.UTC(2026,11,19);
 const $ = id => document.getElementById(id), app = $("app"), stage = $("stage");
@@ -642,7 +656,7 @@ function start(){
   return connecting = (async () => {
     try {
       const EL = await loadSDK(); await ready;
-      conv = await EL.Conversation.startSession({agentId:AGENT_ID, connectionType:"websocket", clientTools,
+      conv = await EL.Conversation.startSession({signedUrl: await passe(), connectionType:"websocket", clientTools,
         onDisconnect: () => { conv = null; setStatus("disconnected"); }, onStatusChange: ({status}) => setStatus(status), onModeChange: ({mode:m}) => setTalk(m),
         onMessage: m => { if (!m.message) return; if ((m.role||m.source) !== "user") say("ai", m.message); else if (!echo(m.message)) say("user", m.message); },
         onError: e => { $("note").textContent = explain(String(e)); }});
@@ -656,7 +670,8 @@ function start(){
 function echo(t){ t = t.trim(); if (/^\(The (camera|screen) picture/.test(t)) return true; const i = typed.indexOf(t); if (i < 0) return false; typed.splice(i,1); return true; }
 function explain(m){
   if (/permission|NotAllowed|denied|microphone/i.test(m)) return "The microphone is blocked. Allow it for Alfred, then try again.";
-  if (/auth|signed|401|403/i.test(m)) return "Alfred refuses browser connections. Turn off authentication in the agent's Security tab.";
+  if (/paired|pass|ElevenLabs API key|Mac did not/i.test(m)) return "Alfred: " + m.slice(0,160) + ".";
+  if (/auth|signed|401|403/i.test(m)) return "Alfred refused the connection pass. Pair this device again from the Mac.";
   return "Alfred cannot be reached from here (" + m.slice(0,110) + ").";
 }
 async function stop(){ pending = []; stopDemo(); const c = conv; conv = null; try { await c?.endSession(); } catch {} setStatus("disconnected"); }
@@ -666,7 +681,17 @@ function send(txt){
 }
 $("go").onclick = () => (conv || connecting) ? stop() : start(); $("stop").onclick = $("power").onclick = stop;
 $("mute").onclick = () => { muted = !muted; $("mute").textContent = muted ? "Muted" : "Mute"; $("mute").setAttribute("aria-pressed", muted); try { conv?.setMicMuted(muted); } catch {} if (conv) setTalk("listening"); };
-$("chat").onsubmit = e => { e.preventDefault(); const t = $("msg").value.trim(); if (!t) return; $("msg").value = ""; const n = t.match(/^note\s*:\s*(.+)/i); if (n){ addNote(n[1]); tab("notes"); return; } if (/^(alfred,?\s+)?(launch|start|run|play|lance)\b.*\b(d[eé]mo|intro)\b/i.test(t)){ say("user", t); runDemo(); return; } send(t); };
+$("chat").onsubmit = e => { e.preventDefault(); const t = $("msg").value.trim(); if (!t) return; $("msg").value = ""; const n = t.match(/^note\s*:\s*(.+)/i); if (n){ addNote(n[1]); tab("notes"); return; } if (/^(alfred,?\s+)?(launch|start|run|play|lance)\b.*\b(d[eé]mo|intro)\b/i.test(t)){ say("user", t); runDemo(); return; } if (/^(pair|appaire)/i.test(t)){ say("user", t); pairPhone(); return; } send(t); };
+async function pairPhone(){
+  if (!LOCAL) return say("act", "Pairing is done from the Mac.");
+  const j = await (await fetch("/api/appairage")).json();
+  if (!j.url) return say("act", "The tunnel is not up yet, so the iPhone cannot reach the Mac. Try again in a minute.");
+  const lien = "https://vasicmarko2007-design.github.io/alfred/#appairer=" + encodeURIComponent(j.url) + "|" + encodeURIComponent(j.cle);
+  if (!window.qrcode) await new Promise((ok,ko) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"; s.onload = ok; s.onerror = ko; document.head.append(s); });
+  const q = qrcode(0, "M"); q.addData(lien); q.make();
+  const p = document.createElement("p"); p.className = "act"; p.innerHTML = q.createSvgTag({cellSize:4, margin:2}); $("log").append(p);
+  say("act", "Scan this with the iPhone camera, then add the page to the Home Screen. The code is your phone's key: don't share it.");
+}
 $("msg").oninput = () => { try { conv?.sendUserActivity(); } catch {} };
 
 /* ================= shortcuts under the halo ================= */
@@ -714,7 +739,7 @@ async function music(on){
   if (!MAC || !MAC.tools.some(t => t.name === "intro_music")) return;
   const r = await call("intro_music", {action:"start"}); if (r.error) return;
   if (!on()){ call("intro_music", {action:"stop"}); return; }
-  if (r.data?.source === "file"){ const a = new Audio(r.data.url); a.loop = true; a.volume = conv ? .3 : .7; a.play().catch(e => console.error(e)); tune = {rise:() => a.volume = .9, stop:() => { const k = setInterval(() => { a.volume = Math.max(0, a.volume-.05); if (!a.volume){ clearInterval(k); a.pause(); } }, 70); }}; }
+  if (r.data?.source === "file"){ const f = await fetch(r.data.url); if (!f.ok || !on()) return; const a = new Audio(URL.createObjectURL(await f.blob())); a.loop = true; a.volume = conv ? .3 : .7; a.play().catch(e => console.error(e)); tune = {rise:() => a.volume = .9, stop:() => { const k = setInterval(() => { a.volume = Math.max(0, a.volume-.05); if (!a.volume){ clearInterval(k); a.pause(); URL.revokeObjectURL(a.src); } }, 70); }}; }
   else tune = {rise:() => call("intro_music", {action:"rise"}), stop:() => call("intro_music", {action:"stop"})};
 }
 function stopDemo(){ if (!demo) return; ++demoRun; demo = false; tune?.stop(); tune = null; try { conv?.setMicMuted(muted); } catch {} $("pill").classList.remove("on"); $("stop").hidden = !conv; close(); }

@@ -12,3 +12,7 @@ La musique de l'intro reste sur le Mac : `interface/musique/intro.json` (`{"spot
 Alfred n'envoie jamais un mail ou un message : il l'écrit, tu appuies sur Envoyer.
 
 Tests : `python3 -m unittest discover -s mac/tests`
+
+## Connexion signée
+
+La page ne contient pas l'identifiant de l'agent. Elle demande un laissez-passer à `/api/session` sur le Mac, qui l'obtient d'ElevenLabs avec la clé gardée dans `~/.alfred/elevenlabs.key`. Un iPhone doit être appairé une fois : écrire « pair » à Alfred sur le Mac, puis scanner le code. Sans appairage, la page publique ne peut pas parler à Alfred.
