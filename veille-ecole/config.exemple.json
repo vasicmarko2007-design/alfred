@@ -1,0 +1,12 @@
+{
+  "flux": [
+    {"nom": "Makersboard", "url": "COLLER ICI le lien d'abonnement du planning Makersboard", "type": "cours"},
+    {"nom": "Brightspace", "url": "COLLER ICI le lien d'abonnement du calendrier Brightspace", "type": "echeances"}
+  ],
+  "compte_mail": "emlyon",
+  "rappel_cours_minutes": 45,
+  "rappels_echeance_heures": [72, 24, 3],
+  "nuit": [23, 7],
+  "reveil_avant_minutes": 60,
+  "sortie_resume": "~/Alfred/interface/ecole.json"
+}
