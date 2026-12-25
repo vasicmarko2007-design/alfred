@@ -7,7 +7,9 @@ garde le jeton du pont pour lui et refuse toute requête venue d'un autre site.
 """
 import json
 import os
+import subprocess
 import sys
+import time
 import urllib.request
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -57,6 +59,10 @@ def executer(nom, args):
         return {"text": texte, "error": err, "data": data}
     try:
         r = pont("tools/call", {"name": nom, "arguments": args})
+        if nom.startswith("agenda") and "(-600)" in json.dumps(r):  # Calendar fermé : rien n'a été fait
+            subprocess.run(["open", "-g", "-j", "-a", "Calendar"], timeout=20)
+            time.sleep(3)
+            r = pont("tools/call", {"name": nom, "arguments": args})
     except Exception as e:  # noqa: BLE001
         return {"text": "The Mac's tool bridge did not answer (%s)." % str(e)[:120], "error": True, "data": None}
     c = r.get("content", [])

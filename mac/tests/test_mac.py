@@ -77,6 +77,11 @@ class Serveur(unittest.TestCase):
         t = json.loads(self.req("/api/tools")[1]); self.assertTrue(t["bridge"]); self.assertIn("agenda", [x["name"] for x in t["tools"]])
     def test_appel(self):
         r = json.loads(self.req("/api/call", {"tool": "agenda"}, **{"X-Alfred": "1"})[1]); self.assertEqual((r["text"], r["error"]), ("reçu agenda", False))
+    def test_calendar_ferme(self):
+        ferme = {"isError": True, "content": [{"type": "text", "text": "Erreur (-600)"}]}; ok = {"content": [{"type": "text", "text": "Agenda"}]}
+        with mock.patch.object(serveur, "pont", side_effect=[ferme, ok]) as p, mock.patch.object(serveur.subprocess, "run") as o, mock.patch.object(serveur.time, "sleep"):
+            r = serveur.executer("agenda", {})
+        self.assertEqual((r["text"], r["error"], p.call_count, o.call_args[0][0][-1]), ("Agenda", False, 2, "Calendar"))
     def test_sites_tiers_refuses(self):
         b = {"tool": "agenda"}
         self.assertEqual(self.req("/api/call", b)[0], 403)
