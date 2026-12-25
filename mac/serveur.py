@@ -22,7 +22,7 @@ import bureau  # noqa: E402
 PORT = int(os.environ.get("ALFRED_PORT", "8790"))
 PONT = os.environ.get("ALFRED_PONT", "http://127.0.0.1:8765/mcp")
 JETON = Path(os.environ.get("ALFRED_JETON", ICI.parent / "pont-mindcorpus" / "jeton.txt"))
-PUBLICS = {".html", ".json", ".png", ".jpg", ".svg", ".ico", ".wav", ".mp3"}
+PUBLICS = {".html", ".json", ".png", ".jpg", ".svg", ".ico", ".wav", ".mp3", ".m4a"}
 # Le pont renvoie ces outils à une adresse publique ; ici la page locale suffit.
 _SANS_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 

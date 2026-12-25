@@ -12,6 +12,9 @@ import subprocess
 import sys
 import time
 import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from pathlib import Path
 
 HOME = Path(os.path.expanduser("~"))
@@ -249,8 +252,18 @@ def compose_email(a):
 
 # ---------- Spotify ----------
 
+def _a_spotify():
+    """Sans ce contrôle, macOS ouvre une fenêtre « Où se trouve Spotify ? » et tout se fige."""
+    return any((d / "Spotify.app").is_dir() for d in (Path("/Applications"), HOME / "Applications"))
+
+
 def spotify(a):
     act, q = (a.get("action") or "now").strip(), (a.get("query") or "").strip()
+    if not _a_spotify():
+        if q:
+            _open("https://open.spotify.com/search/" + urllib.parse.quote(q))
+            return "Spotify is not installed on this Mac, so the search is open in the browser.", False, None
+        return "Spotify is not installed on this Mac.", False, None
     if act == "search" or (act == "play" and q):
         _open("spotify:search:" + urllib.parse.quote(q))
         return "Spotify is open on the search for « %s ». Sir picks the track." % q, False, None
@@ -274,6 +287,145 @@ end tell''')
     return "%s: %s by %s." % ("Playing" if d["playing"] else "Paused", c[0], c[1]), False, d
 
 
+# ---------- marchés ----------
+
+MARCHES = [("ES=F", "S&P 500", "ES", 2), ("NQ=F", "Nasdaq 100", "NQ", 2), ("CL=F", "Crude oil", "CL", 2)]
+AUTRES = [("^VIX", "VIX", "VIX", 2), ("DX-Y.NYB", "Dollar index", "DXY", 2), ("^TNX", "US 10-year", "10Y", 2),
+          ("GC=F", "Gold", "GC", 1), ("BTC-USD", "Bitcoin", "BTC", 0)]
+
+
+def _bougies(sym):
+    """Bougies journalières de Yahoo Finance (cours différés), les jours vides sont ignorés."""
+    err = None
+    for host in ("query1", "query2"):
+        try:
+            req = urllib.request.Request("https://%s.finance.yahoo.com/v8/finance/chart/%s?interval=1d&range=6mo"
+                                         % (host, urllib.parse.quote(sym)), headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=8) as r:
+                res = json.loads(r.read())["chart"]["result"][0]
+            break
+        except Exception as e:  # noqa: BLE001
+            err = e
+    else:
+        raise RuntimeError("no price for %s (%s)" % (sym, err))
+    q, dec, jours = res["indicators"]["quote"][0], res["meta"].get("gmtoffset") or 0, {}
+    for t, o, h, l, c in zip(res["timestamp"], q["open"], q["high"], q["low"], q["close"]):
+        if None not in (o, h, l, c):
+            j = datetime.fromtimestamp(t + dec, timezone.utc).strftime("%Y-%m-%d")
+            if j in jours:  # Yahoo répète parfois le jour en cours : on fusionne
+                p = jours[j]
+                o, h, l = p["open"], max(h, p["high"]), min(l, p["low"])
+            jours[j] = {"time": j, "open": o, "high": h, "low": l, "close": c}
+    b = [jours[k] for k in sorted(jours)]
+    if len(b) < 2:
+        raise RuntimeError("not enough prices for " + sym)
+    return b
+
+
+def _lecture(b, dec):
+    """Constats calculés sur les bougies : rien n'est prédit ni inventé."""
+    d, v = b[-1], b[-2]
+    f = lambda x: format(x, ",.%df" % dec)  # noqa: E731
+    out = []
+    if d["close"] > v["high"]:
+        out.append("Above the previous day's high (%s)." % f(v["high"]))
+    elif d["close"] < v["low"]:
+        out.append("Below the previous day's low (%s)." % f(v["low"]))
+    elif d["high"] <= v["high"] and d["low"] >= v["low"]:
+        out.append("Inside day, between %s and %s." % (f(v["low"]), f(v["high"])))
+    else:
+        out.append("Back inside the previous day's range.")
+    if len(b) >= 20:
+        m = sum(x["close"] for x in b[-20:]) / 20
+        out.append("%s its 20-day average (%s)." % ("Above" if d["close"] >= m else "Below", f(m)))
+        h, l = max(x["high"] for x in b[-20:]), min(x["low"] for x in b[-20:])
+        out.append("20-day range %s to %s." % (f(l), f(h)))
+    if len(b) >= 15:
+        moy = sum(x["high"] - x["low"] for x in b[-15:-1]) / 14
+        if moy:
+            out.append("The day's range is %d%% of its usual size." % round((d["high"] - d["low"]) / moy * 100))
+    return out
+
+
+def market_recap(a):
+    def un(m):
+        sym, nom, court, dec = m
+        try:
+            b = _bougies(sym)
+        except Exception:  # noqa: BLE001
+            return None
+        return {"symbol": court, "name": nom, "decimals": dec, "date": b[-1]["time"], "last": b[-1]["close"],
+                "change": (b[-1]["close"] / b[-2]["close"] - 1) * 100, "candles": b, "notes": _lecture(b, dec)}
+    with ThreadPoolExecutor(8) as ex:
+        tout = list(ex.map(un, MARCHES + AUTRES))
+    gros = [x for x in tout[:len(MARCHES)] if x]
+    petits = [{k: v for k, v in x.items() if k not in ("candles", "notes")} for x in tout[len(MARCHES):] if x]
+    if not gros:
+        return "The price service is not answering, so there is no recap.", True, None
+    n = lambda x: format(x["last"], ",.%df" % x["decimals"])  # noqa: E731
+    t = "Daily prices from Yahoo Finance, delayed. Facts only, not advice.\n"
+    t += "\n".join("%s, session of %s: %s (%+.2f%%). %s" % (x["name"], x["date"], n(x), x["change"], " ".join(x["notes"])) for x in gros)
+    t += "\n" + "; ".join("%s %s (%+.2f%%, %s)" % (x["name"], n(x), x["change"], x["date"]) for x in petits)
+    manque = [m[1] for m, x in zip(MARCHES + AUTRES, tout) if not x]
+    return t + ("\nNo price for: " + ", ".join(manque) if manque else ""), False, {"markets": gros, "others": petits}
+
+
+# ---------- musique de l'intro ----------
+
+MUSIQUE = ICI / "musique"
+_avant = {}
+
+
+def intro_music(a):
+    """Joue le passage choisi dans musique/intro.json avec Spotify, sinon le fichier local."""
+    act = a.get("action") or "start"
+    if act == "start":
+        try:
+            c = json.loads((MUSIQUE / "intro.json").read_text())
+        except (OSError, ValueError):
+            c = {}
+        uri = str(c.get("spotify") or "")
+        if re.fullmatch(r"spotify:track:[A-Za-z0-9]{22}", uri) and _a_spotify():
+            try:
+                v = _osa('''on run argv
+tell application "Spotify"
+  set v to sound volume
+  set sound volume to 0
+  play track (item 1 of argv)
+  repeat 40 times
+    delay 0.1
+    if player state is playing and player position > 0 then exit repeat
+  end repeat
+  set player position to ((item 2 of argv) as integer)
+  set sound volume to 40
+  return v
+end tell
+end run''', uri, int(float(c.get("position") or 0)))
+                _avant["volume"] = max(10, int(v or 60))
+                return "Music on.", False, {"source": "spotify"}
+            except Exception:  # noqa: BLE001
+                pass  # Spotify absent ou refusé : on prend le fichier
+        f = next((x for x in sorted(MUSIQUE.glob("intro.*")) if x.suffix in (".m4a", ".mp3", ".wav")), None)
+        if f:
+            return "Music on.", False, {"source": "file", "url": "musique/" + f.name}
+        return "No intro music on this Mac.", True, None
+    if "volume" in _avant:
+        if act == "rise":
+            _osa('tell application "Spotify" to set sound volume to 80')
+        elif act == "stop":
+            _osa('''on run argv
+tell application "Spotify"
+  repeat with i from 8 to 0 by -1
+    set sound volume to i * 5
+    delay 0.12
+  end repeat
+  pause
+  set sound volume to ((item 1 of argv) as integer)
+end tell
+end run''', _avant.pop("volume"))
+    return "Done.", False, None
+
+
 def mute_mic(a):
     coupe = a.get("muted") is not False
     _osa("set volume input volume %d" % (0 if coupe else 75))
@@ -281,6 +433,8 @@ def mute_mic(a):
 
 
 TOOLS = {
+    "market_recap": (market_recap, "no argument. Real daily charts and factual reading of ES, NQ and crude oil, plus VIX, dollar, 10-year, gold, bitcoin"),
+    "intro_music": (intro_music, "action: start|rise|stop. Used by the intro itself"),
     "windows": (windows, "left, right: app names. Puts two apps side by side"),
     "mute_mic": (mute_mic, "muted: true|false. Mutes the Mac's microphone for every app (you will no longer hear sir)"),
     "tidy_downloads": (tidy_downloads, "undo?: true. Sorts the Downloads folder by type, nothing deleted; undo puts it back"),

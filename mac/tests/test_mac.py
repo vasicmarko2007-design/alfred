@@ -46,6 +46,28 @@ class Bureau(unittest.TestCase):
         with mock.patch.object(bureau, "_osa", side_effect=RuntimeError("not allowed assistive access")):
             self.assertIn("System Settings", bureau.appeler("windows", {"left": "Safari"})[0])
 
+    def test_marches(self):
+        import io
+        n = 40; q = {k: [100 + i + d for i in range(n)] for k, d in (("open", 0), ("high", 2), ("low", -2), ("close", 1))}; q["open"][5] = None
+        rep = {"chart": {"result": [{"meta": {"gmtoffset": 0}, "timestamp": [1790000000 + 86400 * i for i in range(n)], "indicators": {"quote": [q]}}]}}
+        def url(r, timeout=0):
+            if "VIX" in r.full_url: raise OSError("panne")
+            return io.BytesIO(json.dumps(rep).encode())
+        with mock.patch.object(bureau.urllib.request, "urlopen", side_effect=url):
+            t, e, d = bureau.appeler("market_recap", {})
+        self.assertFalse(e); self.assertEqual([m["symbol"] for m in d["markets"]], ["ES", "NQ", "CL"]); self.assertEqual(len(d["markets"][0]["candles"]), n - 1)
+        self.assertAlmostEqual(d["markets"][0]["change"], 100 / 139); self.assertIn("No price for: VIX", t); self.assertIn("Above its 20-day average (130.50)", t)
+
+    def test_musique(self):
+        m = self.h / "musique"; m.mkdir(); p = mock.patch.object(bureau, "MUSIQUE", m); p.start(); self.addCleanup(p.stop)
+        self.assertTrue(bureau.appeler("intro_music", {})[1])
+        (m / "intro.m4a").write_text("x"); (m / "intro.json").write_text(json.dumps({"spotify": "spotify:track:" + "a" * 22, "position": 31}))
+        with mock.patch.object(bureau, "_a_spotify", return_value=True), mock.patch.object(bureau, "_osa", return_value="55") as o:
+            self.assertEqual(bureau.appeler("intro_music", {})[2], {"source": "spotify"}); self.assertEqual(o.call_args[0][1:], ("spotify:track:" + "a" * 22, 31))
+            bureau.appeler("intro_music", {"action": "stop"}); self.assertEqual(o.call_args[0][1], 55)
+        with mock.patch.object(bureau, "_a_spotify", return_value=False), mock.patch.object(bureau, "_osa", side_effect=AssertionError("ne doit pas appeler Spotify")):
+            self.assertEqual(bureau.appeler("intro_music", {})[2], {"source": "file", "url": "musique/intro.m4a"})
+
 
 class Pont(BaseHTTPRequestHandler):
     def do_POST(self):

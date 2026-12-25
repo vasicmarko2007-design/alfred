@@ -1,2 +1,6 @@
 __pycache__/
 *.pyc
+# musique protégée : reste sur le Mac
+*.m4a
+*.mp3
+musique/

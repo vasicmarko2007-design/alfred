@@ -155,6 +155,11 @@ pre .k{color:#ff6fb0}pre .n{color:#ffd15c}pre .s{color:#7ce38b}
 @keyframes spinIn{from{opacity:0;transform:rotate(-140deg) scale(.4);filter:brightness(4)}}
 .outro b{color:#f7e6c8}
 .outro{position:relative}.outro .o{position:absolute;left:0;right:0;bottom:6vh;text-align:center;font-weight:700}.outro .o b{display:block;font-size:clamp(64px,10vw,150px);letter-spacing:-.06em;line-height:1}.outro .o span{font-size:19px}
+.mk{display:grid;grid-template-columns:1fr 1fr;gap:14px 26px}.mk section{animation:up .6s calc(var(--i)*.12s) var(--ease) both}.mk section:first-child{grid-column:1/-1}
+.mk header{white-space:nowrap;display:flex;gap:14px;align-items:baseline;font-size:19px;letter-spacing:-.02em}.mk header span{font-variant-numeric:tabular-nums}.mk p{font-size:13px;color:#c3c9cf;margin-top:4px}
+.ch{height:19vh;position:relative}.mk section:first-child .ch{height:23vh}
+.up,.dn{font-style:normal;font-weight:700}.up{color:#2fc4b2}.dn{color:#ff6b67}
+.mo{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:14px;font-size:14px}.src{font-size:12px;color:var(--dim);margin-top:8px}
 .all{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 22px;overflow:auto;max-height:66vh}
 .all button{display:grid;grid-template-columns:38px 1fr;gap:12px;text-align:left;align-items:center;padding:11px 6px;border-radius:10px}.all button:hover{background:#15171a}.all svg{width:36px;height:36px}.all b{display:block;font-size:16px}.all small{color:var(--dim);font-size:12.5px;display:block}
 .sheet{position:absolute;right:26px;top:66px;width:290px;background:#111316;border:1px solid #2a2d31;border-radius:16px;padding:18px;z-index:8;display:none}.sheet.on{display:block}
@@ -170,7 +175,7 @@ pre .k{color:#ff6fb0}pre .n{color:#ffd15c}pre .s{color:#7ce38b}
  #quick{gap:17px}
  #stage{left:16px;right:16px;width:auto;justify-content:flex-start;padding:15vh 0 27vh}.t{font-size:38px;margin-bottom:12px}.q{font-size:16px;padding-right:32vw}
  #x{top:auto;bottom:calc(27vh - 38px)}#log,#notes{padding-bottom:14px}#tag{bottom:auto;top:calc(env(safe-area-inset-top) + 14px)}.win{max-height:50vh}.pad{padding:12px;font-size:14.5px}.icons,.reactor{height:50vh}.phone{height:44vh}#cv3{height:46vh}
- .row,.mailbox .row{grid-template-columns:minmax(0,1fr) auto}.row span{grid-column:1/-1;grid-row:2}.folders{gap:14px}.folder svg{width:54px}.week{gap:3px}.ev{font-size:10.5px;padding:4px}.compose{width:80%}
+ .mk{grid-template-columns:1fr;overflow:auto;max-height:33vh}.mo{font-size:12px;gap:3px 14px;margin-top:8px}.src{margin-top:4px;font-size:11px}.ch,.mk section:first-child .ch{height:16vh}.row,.mailbox .row{grid-template-columns:minmax(0,1fr) auto}.row span{grid-column:1/-1;grid-row:2}.folders{gap:14px}.folder svg{width:54px}.week{gap:3px}.ev{font-size:10.5px;padding:4px}.compose{width:80%}
 }
 @media(max-height:620px) and (min-width:821px){#agenda{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}}
@@ -242,6 +247,7 @@ const ICON = {
   home: sv(`<path d="M8 23L24 8" stroke="#ea4335" stroke-width="8" stroke-linecap="round"/><path d="M24 8l16 15" stroke="#fbbc04" stroke-width="8" stroke-linecap="round"/><path d="M40 23v17H26" stroke="#34a853" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M8 23v17h16" stroke="#4285f4" stroke-width="8" stroke-linecap="round" fill="none"/>`),
   video: sv(`<defs><linearGradient id="vg" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ffd400"/><stop offset=".35" stop-color="#ff3b5c"/><stop offset=".65" stop-color="#8a5cff"/><stop offset="1" stop-color="#1ed7c0"/></linearGradient></defs><rect x="5" y="20" width="38" height="24" rx="6" fill="url(#vg)"/><path d="M4 11l37-7 2 9-37 7z" fill="#eee"/><path d="M10 10l6-1 4 7-6 1zM22 7.700l6-1 4 7-6 1zM34 5.400l6-1 3 6.600-5 1z" fill="#222"/>`),
   reminders: tileI("#fff", `<circle cx="13" cy="15" r="3" fill="#1c6eff"/><circle cx="13" cy="24" r="3" fill="#ff3b30"/><circle cx="13" cy="33" r="3" fill="#ff9500"/><path d="M20 15h17M20 24h17M20 33h17" stroke="#b9bcc2" stroke-width="2.400"/>`),
+  tv: tileI("#fff", `<path transform="translate(7.500 7.300) scale(1.375)" fill="#111" d="M15.8654 8.2789c0 1.3541-1.0978 2.4519-2.452 2.4519-1.354 0-2.4519-1.0978-2.4519-2.452 0-1.354 1.0978-2.4518 2.452-2.4518 1.3541 0 2.4519 1.0977 2.4519 2.4519zM9.75 6H0v4.9038h4.8462v7.2692H9.75Zm8.5962 0H24l-5.1058 12.173h-5.6538z"/>`),
   health: tileI("#111", `<path d="M7 25h8l4-10 7 19 5-13 3 4h7" fill="none" stroke="#7dff5a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`),
 };
 const FOLDER = sv(`<path d="M4 12c0-2 1-3 3-3h12l4 5h18c2 0 3 1 3 3v20c0 2-1 3-3 3H7c-2 0-3-1-3-3z" fill="#2d9ae0"/><path d="M4 18h40v19c0 2-1 3-3 3H7c-2 0-3-1-3-3z" fill="#5fc0f5"/>`);
@@ -404,8 +410,26 @@ const SCENES = {
   memory: {n:"Memory", i:"orb", say:"Where did I leave the SD card?", r:d => { const P = [[2,4],[46,0],[26,18],[58,16],[6,84],[44,88]]; if (!d.items?.length) return answer(d.text); return `<div class="cloud">${(d.items||[]).slice(0,6).map((m,i) => `<span style="--i:${i};left:${P[i][0]}%;top:${P[i][1]}%">${esc(m.label)}</span>`).join("")}${answer(d.text)}</div>`; }},
   health: {n:"Health", i:"health", say:"I slept 7 hours, how am I doing?", r:d => { const p = Math.min(100,Math.max(0,num(d.value))), N = 48; return `<div class="health"><svg viewBox="-50 -50 100 100">${Array.from({length:N},(_,k) => `<path d="M0-46V-37" stroke="${k/N*100<p?"#8bff4d":"#3a3d40"}" stroke-width="2.600" transform="rotate(${k*360/N})"/>`).join("")}<text text-anchor="middle" y="3" font-size="17" font-weight="700" fill="#fff">${p}%</text><text text-anchor="middle" y="13" font-size="6.500" fill="#fff">${esc(d.title || "Recovery")}</text></svg><dl>${(d.items||[]).slice(0,5).map(m => `<dt>${esc(m.label)}</dt><dd>${esc(m.value || m.detail)}</dd>`).join("")}</dl></div>`; }},
   number: {n:"Figures", i:"orb", say:"Where is the Nasdaq?", r:d => `<div class="big" id="bn">${esc(d.value)}</div><p class="sub">${esc(d.text)}</p>${d.dots ? `<div class="dots">${Array.from({length:60},(_,i) => `<i class="${i>54?"g":""}" style="--i:${i}"></i>`).join("")}</div>` : ""}`, after:async (el,d,ok) => { const s = String(d.value ?? ""), m = s.match(/^([^\d-]*)(-?[\d ,.\u202f\u00a0]+)(.*)$/); if (!m || reduce) return; const clean = m[2].replace(/[ ,\u202f\u00a0]/g,""), n = parseFloat(clean), dec = (clean.split(".")[1]||"").length; if (!isFinite(n)) return; for (let k=1;k<=28 && ok();k++){ const e = 1-Math.pow(1-k/28,3); $("bn").textContent = m[1] + (n*e).toLocaleString("en-GB",{minimumFractionDigits:dec,maximumFractionDigits:dec}) + m[3]; await wait(28); } if (ok()) $("bn").textContent = s; }},
+  markets: {n:"Markets", i:"tv", say:"Give me the market recap", r:d => `<div class="mk">${(d.markets||[]).map((m,i) => `<section style="--i:${i}"><header><b>${esc(m.name)}</b><span>${fig(m)}</span>${chg(m)}</header><div class="ch"></div><p>${(m.notes||[]).map(esc).join(" ")}</p></section>`).join("")}</div><div class="mo">${(d.others||[]).map(m => `<span>${esc(m.name)} <b>${fig(m)}</b> ${chg(m)}</span>`).join("")}</div><p class="src">Session of ${esc(sessions(d))}. Prices from Yahoo Finance, delayed. Charts by TradingView. Facts, not advice.</p>`, after:charts},
   text: {n:"Alfred", i:"orb", r:d => (d.items?.length ? win(d.title || "Alfred", rows(d.items)) : "") + (d.text ? answer(d.text) : "")},
 };
+const fig = m => Number(m.last).toLocaleString("en-GB", {minimumFractionDigits:m.decimals, maximumFractionDigits:m.decimals});
+const chg = m => `<em class="${m.change < 0 ? "dn" : "up"}">${m.change < 0 ? "−" : "+"}${Math.abs(m.change).toFixed(2)}%</em>`;
+const sessions = d => [...new Set((d.markets||[]).map(m => m.date))].map(x => new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"}).format(new Date(x+"T12:00Z"))).join(" and ");
+const loadCharts = () => window.LightweightCharts ? Promise.resolve(window.LightweightCharts) : new Promise((ok,ko) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/lightweight-charts@5.4.0/dist/lightweight-charts.standalone.production.js"; s.onload = () => ok(window.LightweightCharts); s.onerror = () => ko(new Error("charts could not be downloaded")); document.head.append(s); });
+async function charts(el, d, ok){
+  let L; try { L = await loadCharts(); } catch { el.querySelectorAll(".ch").forEach(c => c.textContent = "The chart could not be loaded."); return; }
+  if (!ok()) return;
+  const made = [...el.querySelectorAll(".ch")].map((box,i) => {
+    const m = d.markets[i], c = L.createChart(box, {autoSize:true, layout:{background:{type:"solid",color:"transparent"}, textColor:"#9aa3ad", fontSize:11, attributionLogo:true}, grid:{vertLines:{color:"#15181b"},horzLines:{color:"#15181b"}}, rightPriceScale:{borderVisible:false}, timeScale:{borderVisible:false}, handleScroll:!demo, handleScale:!demo});
+    const s = c.addSeries(L.CandlestickSeries, {upColor:"#26a69a",downColor:"#ef5350",wickUpColor:"#26a69a",wickDownColor:"#ef5350",borderVisible:false,priceFormat:{type:"price",precision:m.decimals,minMove:1/10**m.decimals}});
+    const avg = c.addSeries(L.LineSeries, {color:"#ffb51f",lineWidth:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
+    const all = m.candles.slice(-60), ma = m.candles.map((x,k,a) => k < 19 ? null : {time:x.time, value:a.slice(k-19,k+1).reduce((t,y) => t+y.close,0)/20}).filter(x => x && x.time >= all[0].time);
+    return {c, s, avg, all, ma};
+  });
+  for (let n = reduce ? 60 : 20; n <= 60 && ok(); n += 2){ for (const x of made){ const cut = x.all.slice(0, Math.ceil(x.all.length*n/60)), end = cut[cut.length-1].time; x.s.setData(cut); x.avg.setData(x.ma.filter(y => y.time <= end)); x.c.timeScale().setVisibleLogicalRange({from:-1, to:x.all.length+1}); } await wait(35); }
+  return () => made.forEach(x => x.c.remove());
+}
 function faces(){ const f = (bg,l) => `<svg viewBox="0 0 60 40" style="width:100%;border-radius:5px;display:block"><path fill="${bg}" d="M0 0h60v40H0z"/><path d="M16 40c0-10 28-10 28 0z" fill="#222"/><circle cx="30" cy="20" r="9" fill="#f1c39b"/><path d="M21 18c0-12 18-12 18 0-4-5-14-5-18 0z" fill="#33241c"/>${l ? `<path d="M25 22h10c0 7-10 7-10 0z" fill="#a51c2c"/>` : `<path d="M27 25h6" stroke="#7a4a35"/>`}<path d="M26 19h1M33 19h1" stroke="#222" stroke-width="1.500"/></svg>`; const b = ["#c98d2e","#4a7a83","#b2542f","#7d8c3a","#5d7fb0","#7b4f8d"];
   return `<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:14px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${b.map((c,i) => `<div style="${i===4?"outline:3px solid #ffd15c;border-radius:5px":""}">${f(c,i===4)}</div>`).join("")}</div><div>${f("#5d7fb0",1)}</div></div><div style="display:flex;gap:3px;margin:12px 0 6px">${[2,1,3,1,2,1,1].map((w,i) => `<i style="flex:${w};height:32px;border-radius:4px;background:${i===4?"#ffd15c":"#4f8fdd"}"></i>`).join("")}</div><div style="display:flex;gap:2px;height:34px;align-items:center">${Array.from({length:90},(_,i) => `<i style="flex:1;background:#4fd35f;height:${15+80*Math.abs(Math.sin(i*1.7)*Math.sin(i*.31))}%"></i>`).join("")}</div>`; }
 async function scene(name, d = {}, quote = ""){
@@ -415,7 +439,7 @@ async function scene(name, d = {}, quote = ""){
   if (cleanup){ cleanup(); cleanup = null; }
   if (app.classList.contains("scene") && stage.innerHTML){ stage.classList.add("out"); await wait(reduce ? 0 : 240); if (!ok()) return; }
   stage.classList.remove("out"); app.classList.add("scene");
-  stage.innerHTML = (quote ? `<div class="q">“${esc(quote)}”</div>` : "") + `<h2 class="t">${ICON[s.i]}${esc(d.heading || s.n)}</h2><div class="body">${s.r(d)}</div>${demo ? `<div id="tag">Demo, sample data</div>` : `<button id="x">Close</button>`}`;
+  stage.innerHTML = (quote ? `<div class="q">“${esc(quote)}”</div>` : "") + `<h2 class="t">${ICON[s.i]}${esc(d.heading || s.n)}</h2><div class="body">${s.r(d)}</div>${demo ? `<div id="tag">${name === "markets" ? "" : "Demo, sample data"}</div>` : `<button id="x">Close</button>`}`;
   $("x")?.addEventListener("click", close);
   const c = await s.after?.(stage, d, ok);
   if (typeof c === "function"){ ok() ? cleanup = c : c(); }
@@ -491,13 +515,15 @@ async function showResult(tool, a, r, q){
     case "raccourci": return scene("home", {items:[{label:a.nom, detail:t.slice(0,90), highlight:1}]}, q);
     case "noter": addNote(a.texte || a.titre); return scene("memory", {text:"Noted, sir."}, q);
     case "chercher": case "repondre": case "notes_lire": case "contact": return scene("memory", {text:t}, q);
+    case "market_recap": return scene("markets", d, q);
+    case "intro_music": return;
     case "marche": { const m = t.match(/-?\d[\d\s\u202f\u00a0.,]*\d/); return scene("number", {value:m ? m[0].trim() : "", text:t}, q); }
     case "rechercher_web": case "web_chercher": case "lire_page": case "annonces": return scene("web", {title:a.question || a.recherche || a.url || tool, text:t}, q);
     case "maintenant": case "credits": return;
     default: return scene("text", {text:t}, q);
   }
 }
-const DOING = {mails:"Reading your mail",agenda:"Opening your calendar",agenda_ajouter:"Adding to your calendar",tidy_downloads:"Tidying Downloads",windows:"Placing windows",mute_mic:"Switching the microphone",find_video:"Looking through your videos",send_to_iphone:"Sending to your iPhone",whatsapp:"Writing the message",compose_email:"Writing the email",musique:"Music",rappel:"Setting the reminder",rappels_liste:"Reading your reminders",raccourcis:"Listing your shortcuts",raccourci:"Running the shortcut",chercher:"Searching your memory",repondre:"Searching your memory",noter:"Noting it",marche:"Checking the market",web_chercher:"Searching the web",rechercher_web:"Searching the web",lire_page:"Reading the page",regarder_ecran:"Looking at the screen",ouvrir:"Opening",fichiers:"Looking for the file"};
+const DOING = {mails:"Reading your mail",agenda:"Opening your calendar",agenda_ajouter:"Adding to your calendar",tidy_downloads:"Tidying Downloads",windows:"Placing windows",mute_mic:"Switching the microphone",find_video:"Looking through your videos",send_to_iphone:"Sending to your iPhone",whatsapp:"Writing the message",compose_email:"Writing the email",musique:"Music",rappel:"Setting the reminder",rappels_liste:"Reading your reminders",raccourcis:"Listing your shortcuts",raccourci:"Running the shortcut",chercher:"Searching your memory",repondre:"Searching your memory",noter:"Noting it",marche:"Checking the market",market_recap:"Reading the markets",web_chercher:"Searching the web",rechercher_web:"Searching the web",lire_page:"Reading the page",regarder_ecran:"Looking at the screen",ouvrir:"Opening",fichiers:"Looking for the file"};
 let lastSaid = "";
 async function mac(tool, a = {}, quiet = false){
   say("act", DOING[tool] || tool.replace(/_/g," "));
@@ -565,7 +591,10 @@ const clientTools = {
   show_scene: async (p = {}) => {
     const n = String(p.scene||"").toLowerCase();
     if (n === "close"){ close(); return "Closed."; }
-    if (n === "demo"){ runDemo(); return "The demo is running on screen for about 50 seconds, one scene every 2.6 seconds, with SAMPLE data. Narrate it in one go, briefly, in this order: " + DEMO.map(x => x[3]).filter(Boolean).join(" "); }
+    if (n === "demo" || n === "intro"){
+      const m = await Promise.race([call("market_recap"), wait(6000).then(() => null)]); runDemo(m && !m.error ? m.data : null);
+      return "The intro is running on screen for about a minute, one scene every 2.6 seconds, with SAMPLE data except the markets. sir's microphone is off meanwhile. Narrate it in one go, briefly, in this order: " + DEMO.filter(x => x[0] !== "markets" || (m && !m.error)).map(x => x[0] === "markets" ? "Then the markets, real figures, in three short sentences with the date of the session: " + m.text.slice(0,1500) + " Then:" : x[3]).filter(Boolean).join(" ") + " And this is only the beginning, sir.";
+    }
     let items = p.items; if (typeof items === "string") items = parse(items); if (!Array.isArray(items)) items = [];
     const d = {title:p.title, text:p.text, value:p.value, items};
     if (n === "agenda") d.events = items.map(i => ({d:String(i.detail||"").slice(0,10), h:String(i.value||""), title:i.label, hl:i.highlight}));
@@ -588,11 +617,11 @@ const clientTools = {
 };
 function context(){
   const s = `SCREEN. Sir is talking to you from the Alfred app, with a large display. Your voice stays short: put the detail on screen.
-show_scene draws a scene from data you already have. Never invent data for it. scene: mail, agenda (items: label=title, detail=YYYY-MM-DD, value=HH:MM), messages, web, compare (items: label, value and value2 = scores 0-100; text = "Option A|Option B"), shape (title = ${Object.keys(SHAPES).join(", ")}, or any emoji or short word, drawn in 3D points), home, reminders, memory, health (value = %, items), number (value, text), text, demo (full demo with sample data), close.
+show_scene draws a scene from data you already have. Never invent data for it. scene: mail, agenda (items: label=title, detail=YYYY-MM-DD, value=HH:MM), messages, web, compare (items: label, value and value2 = scores 0-100; text = "Option A|Option B"), shape (title = ${Object.keys(SHAPES).join(", ")}, or any emoji or short word, drawn in 3D points), home, reminders, memory, health (value = %, items), number (value, text), text, demo (the full intro: use it when sir says "launch the intro" or "launch the demo"), close.
 build_tool writes sir a small working tool: one self-contained HTML page (inline CSS and JS, no network, no external file). Use it for timers, calculators, checklists, games, charts.
 look takes one picture with the camera ("what is this?") or of the screen, only when sir asks.
 Emails and WhatsApp messages are only written and opened: sir presses Send himself. Never say they are sent.`;
-  const m = MAC ? `\nMAC. In this app use the client tool "mac" (tool + args_json, a JSON object) rather than the remote tools: it is faster and draws the result on screen by itself, so do not call show_scene after it. The security check, discretion and approval rules still apply. Ask before tidy_downloads. Tools:\n${MAC.tools.map(t => `- ${t.name}(${t.doc})`).join("\n")}${MAC.bridge ? "" : "\n(The memory, mail and calendar tools are not answering right now.)"}` : `\nThis device is not sir's Mac: the "mac" tool is unavailable here.`;
+  const m = MAC ? `\nMAC. In this app use the client tool "mac" (tool + args_json, a JSON object) rather than the remote tools: it is faster and draws the result on screen by itself, so do not call show_scene after it. The security check, discretion and approval rules still apply. Ask before tidy_downloads. Tools:\n${MAC.tools.filter(t => t.name !== "intro_music").map(t => `- ${t.name}(${t.doc})`).join("\n")}${MAC.bridge ? "" : "\n(The memory, mail and calendar tools are not answering right now.)"}` : `\nThis device is not sir's Mac: the "mac" tool is unavailable here.`;
   const l = `\nLOOK. update_interface takes CSS. Root variables: --halo (voice colour), --listen (listening colour), --halo-scale .4-1.6, --halo-speed 0-4, --bg, --ink, --dim, --blue (accent), --warn. Elements: #cv (halo canvas), #left (#time #date #wx #agenda), #right (transcript), #cap (caption), #dock (controls, #quick shortcuts), #menu, #stage (scenes; .t title, .win window). .scene on #app while a scene is open.`;
   return (s + m + l).slice(0,14000);
 }
@@ -637,7 +666,7 @@ function send(txt){
 }
 $("go").onclick = () => (conv || connecting) ? stop() : start(); $("stop").onclick = $("power").onclick = stop;
 $("mute").onclick = () => { muted = !muted; $("mute").textContent = muted ? "Muted" : "Mute"; $("mute").setAttribute("aria-pressed", muted); try { conv?.setMicMuted(muted); } catch {} if (conv) setTalk("listening"); };
-$("chat").onsubmit = e => { e.preventDefault(); const t = $("msg").value.trim(); if (!t) return; $("msg").value = ""; const n = t.match(/^note\s*:\s*(.+)/i); if (n){ addNote(n[1]); tab("notes"); return; } if (/^(launch|start|run|lance)\b.*\bd[eé]mo\b/i.test(t)){ say("user", t); runDemo(); return; } send(t); };
+$("chat").onsubmit = e => { e.preventDefault(); const t = $("msg").value.trim(); if (!t) return; $("msg").value = ""; const n = t.match(/^note\s*:\s*(.+)/i); if (n){ addNote(n[1]); tab("notes"); return; } if (/^(alfred,?\s+)?(launch|start|run|play|lance)\b.*\b(d[eé]mo|intro)\b/i.test(t)){ say("user", t); runDemo(); return; } send(t); };
 $("msg").oninput = () => { try { conv?.sendUserActivity(); } catch {} };
 
 /* ================= shortcuts under the halo ================= */
@@ -645,9 +674,9 @@ const quick = {
   mail: () => MAC ? mac("mails", {nombre:8}) : send("Show me my new mail"),
   agenda: () => MAC ? mac("agenda", {jours:7}) : send("What does my week look like?"),
   school: async () => { try { const r = await fetch("ecole.json", {cache:"no-store"}); if (!r.ok) throw 0; const e = await r.json(); scene("reminders", {heading:"School", title:"To do", items:(e.a_faire||[]).map(x => ({label:x.titre, value:x.quand, highlight:x.en_retard})), text:"Nothing due, sir."}); } catch { send("What do I have to do for school?"); } },
-  markets: () => MAC ? mac("marche", {symbole:"NQ=F"}) : send("Where is the Nasdaq?"),
+  markets: () => MAC ? mac("market_recap") : send("Where is the Nasdaq?"),
   note: () => { tab("notes"); $("msg").value = "note: "; $("msg").focus(); },
-  all: () => { raw(`<h2 class="t">${ICON.orb}Everything</h2><div class="body"><div class="all"><button data-demo>${ICON.orb}<span><b>The demo</b><small>Fifty seconds, sample data</small></span></button>${Object.entries(SCENES).filter(([,s]) => s.say).map(([k,s]) => `<button data-k="${k}">${ICON[s.i]}<span><b>${s.n}</b><small>“${esc(s.say)}”</small></span></button>`).join("")}</div></div><button id="x">Close</button>`); stage.querySelector("[data-demo]").onclick = runDemo; stage.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { $("msg").value = SCENES[b.dataset.k].say; $("msg").focus(); }); },
+  all: () => { raw(`<h2 class="t">${ICON.orb}Everything</h2><div class="body"><div class="all"><button data-demo>${ICON.orb}<span><b>The intro</b><small>One minute, with the real markets</small></span></button>${Object.entries(SCENES).filter(([,s]) => s.say).map(([k,s]) => `<button data-k="${k}">${ICON[s.i]}<span><b>${s.n}</b><small>“${esc(s.say)}”</small></span></button>`).join("")}</div></div><button id="x">Close</button>`); stage.querySelector("[data-demo]").onclick = () => runDemo(); stage.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { $("msg").value = SCENES[b.dataset.k].say; $("msg").focus(); }); },
 };
 $("quick").onclick = e => quick[e.target.dataset.do]?.();
 addEventListener("keydown", e => { if (e.key === "Escape"){ if (demo) stopDemo(); close(); $("sheet").classList.remove("on"); } if ((e.metaKey||e.ctrlKey) && e.shiftKey && e.key === "Backspace"){ e.preventDefault(); setLook(""); } });
@@ -674,15 +703,28 @@ const DEMO = [
   ["memory","Where did I put the SD card?",{items:[{label:"Films on Tuesdays"},{label:"Coffee, no sugar"},{label:"Keys in the hallway"},{label:"Tripod at Hugo's"},{label:"Writes best in the morning"}],text:"Desk drawer, since Monday."},"I remember everything you tell me."],
   ["health","Did I sleep well?",{value:88,items:[{label:"Sleep",value:"7 h 24"},{label:"Resting",value:"52 bpm"},{label:"Variability",value:"71 ms"}]},"I keep an eye on you, sir."],
   ["number","How many are we at the club?",{heading:"Club",value:"2,500",text:"members, 36 more this week",dots:1},"And on your figures."],
+  ["markets","Recap the markets for me",null,"And the markets, sir, with the real figures."],
   ["outro"],
 ];
 const REACTOR = `<svg viewBox="-100 -100 200 200" aria-hidden="true"><defs><radialGradient id="ra"><stop stop-color="#fff"/><stop offset=".25" stop-color="#d9e6ee"/><stop offset=".6" stop-color="#7f8a91"/><stop offset="1" stop-color="#3a4046"/></radialGradient><linearGradient id="rb" x2="1" y2="1"><stop stop-color="#f2f4f5"/><stop offset=".5" stop-color="#8d9499"/><stop offset="1" stop-color="#d5dadd"/></linearGradient></defs><circle r="98" fill="url(#rb)"/><circle r="94" fill="none" stroke="#eaf8ff" stroke-width="3" stroke-dasharray="1.600 2.600"/><circle r="88" fill="#565d62"/>${Array.from({length:10},(_,k) => `<g transform="rotate(${k*36})"><rect x="-17" y="-84" width="34" height="28" rx="2" fill="#5f94b0"/>${[0,1,2,3].map(j => `<rect x="-18" y="${-82+j*6.8}" width="36" height="3.600" rx="1.500" fill="#d98a4a"/>`).join("")}</g>`).join("")}<circle r="51" fill="url(#rb)"/><circle r="47" fill="none" stroke="#cdefff" stroke-width="2.500" stroke-dasharray="1.500 2"/><circle r="42" fill="url(#ra)"/><circle r="26" fill="none" stroke="#fff" stroke-width="1.500" opacity=".8"/></svg>`;
 let demoRun = 0;
-function stopDemo(){ if (!demo) return; ++demoRun; demo = false; $("pill").classList.remove("on"); $("stop").hidden = !conv; close(); }
-async function runDemo(){
-  stopDemo(); const id = ++demoRun, on = () => id === demoRun; demo = true; $("stop").hidden = false; $("pill").textContent = "Demo"; $("pill").classList.add("on"); tab("log");
-  if (!lastSaid) say("user", "Alfred, launch the demo");
-  const beat = 2600;
+/* music of the intro: played by the Mac (Spotify or a private file), never shipped with this page */
+let tune = null;
+async function music(on){
+  if (!MAC || !MAC.tools.some(t => t.name === "intro_music")) return;
+  const r = await call("intro_music", {action:"start"}); if (r.error) return;
+  if (!on()){ call("intro_music", {action:"stop"}); return; }
+  if (r.data?.source === "file"){ const a = new Audio(r.data.url); a.loop = true; a.volume = conv ? .3 : .7; a.play().catch(e => console.error(e)); tune = {rise:() => a.volume = .9, stop:() => { const k = setInterval(() => { a.volume = Math.max(0, a.volume-.05); if (!a.volume){ clearInterval(k); a.pause(); } }, 70); }}; }
+  else tune = {rise:() => call("intro_music", {action:"rise"}), stop:() => call("intro_music", {action:"stop"})};
+}
+function stopDemo(){ if (!demo) return; ++demoRun; demo = false; tune?.stop(); tune = null; try { conv?.setMicMuted(muted); } catch {} $("pill").classList.remove("on"); $("stop").hidden = !conv; close(); }
+async function runDemo(market){
+  stopDemo(); const id = ++demoRun, on = () => id === demoRun; demo = true; $("stop").hidden = false; $("pill").textContent = "Intro"; $("pill").classList.add("on"); tab("log");
+  if (!lastSaid) say("user", "Alfred, launch the intro");
+  const beat = 2600; let live = market || null;
+  if (market === undefined) call("market_recap").then(r => { if (!r.error) live = r.data; });
+  loadCharts().catch(() => {}); try { conv?.setMicMuted(true); } catch {}  // the music must not answer for sir
+  await Promise.race([music(on), wait(2500)]); if (!on()) return;
   for (const [n,q,d,line] of DEMO){
     if (!on()) return;
     if (n === "intro"){
@@ -693,7 +735,10 @@ async function runDemo(){
       box.innerHTML = keys.map(k => ICON[k]).join(""); const el = [...box.children]; const R = Math.min(box.clientWidth,box.clientHeight)*.41;
       for (let s=0;s<6;s++){ el.forEach((e,i) => { const a = i/el.length*TAU + s*.5, r = s === 5 ? 0 : R; e.style.transform = `translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px)`; }); await wait(s ? 330 : 40); if (!on()) return; }
       raw(`<div class="reactor">${REACTOR}<b>Alfred</b></div>`); await wait(2100);
-    } else if (n === "outro"){
+    } else if (n === "markets"){
+      if (!live?.markets?.length) continue;
+      say("ai", line); scene(n, live, q); await wait(10500);
+    } else if (n === "outro"){ tune?.rise();
       say("ai", "And this is only the beginning, sir.");
       raw(`<div class="outro"><canvas id="cv3" style="height:88vh"></canvas><div class="o"><b>Alfred</b><span>At your service, and this is only the beginning.</span></div></div>`); cleanup = shape3d($("cv3"), "galaxy"); await wait(6500);
     } else { if (line) say("ai", line); scene(n, d, q); await wait(beat); }
@@ -704,7 +749,7 @@ async function runDemo(){
 /* ================= go ================= */
 applyLook(); requestAnimationFrame(frame);
 const ready = findMac().then(() => { loadDay(); }); loadBrief(); setInterval(loadDay, 6e5); setInterval(findMac, 6e5);
-if (location.hash === "#demo") runDemo();
+if (location.hash === "#demo" || location.hash === "#intro") ready.then(() => runDemo());
 addEventListener("beforeunload", () => { conv?.endSession(); });
 }
 </script>
