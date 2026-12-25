@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>Alfred</string>
+  <key>CFBundleDisplayName</key><string>Alfred</string>
+  <key>CFBundleIdentifier</key><string>local.marko.alfred</string>
+  <key>CFBundleExecutable</key><string>Alfred</string>
+  <key>CFBundleIconFile</key><string>Alfred</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>2.0</string>
+  <key>CFBundleVersion</key><string>2</string>
+  <key>LSMinimumSystemVersion</key><string>12.0</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSPrincipalClass</key><string>NSApplication</string>
+  <key>NSMicrophoneUsageDescription</key><string>Alfred listens to you when you start a conversation.</string>
+  <key>NSCameraUsageDescription</key><string>Alfred takes one picture when you ask what something is.</string>
+  <key>NSAppleEventsUsageDescription</key><string>Alfred places windows and controls music when you ask.</string>
+  <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
+</dict>
+</plist>
